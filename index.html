@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curva del Olvido - Animación Interactiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* Logo con imagen en círculo blanco */
+        .logo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2);
+            animation: pulse 2s infinite;
+            overflow: hidden;
+        }
+
+        .logo img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            border-radius: 5px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 6px 25px rgba(255, 255, 255, 0.3); }
+            100% { transform: scale(1); box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, rgb(38,186,165) 0%, rgb(55,95,122) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            font-weight: 300;
+        }
+
+        .main-content {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        #forgettingCurve {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        /* Dato de olvido en la esquina superior derecha */
+        .stats-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            text-align: right;
+        }
+
+        .main-stat {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            padding: 1.2rem 2rem;
+            border-radius: 15px;
+            border: 2px solid rgba(38, 186, 165, 0.5);
+            box-shadow: 0 10px 40px rgba(38, 186, 165, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .main-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 50px rgba(38, 186, 165, 0.4);
+        }
+
+        .stat-value {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+            background: linear-gradient(135deg, rgb(38,186,165) 0%, rgb(55,95,122) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all 0.3s ease;
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Controles en la parte inferior del gráfico */
+        .controls {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 10;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, rgb(38,186,165) 0%, rgb(55,95,122) 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(38, 186, 165, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(38, 186, 165, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .info-panel {
+            background: rgba(38, 186, 165, 0.1);
+            border-left: 4px solid rgb(38, 186, 165);
+            padding: 1rem;
+            margin-top: 4rem;
+            border-radius: 5px;
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+
+        .info-panel h3 {
+            margin-bottom: 0.5rem;
+            color: rgb(38, 186, 165);
+        }
+
+        .info-panel p {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .time-indicator {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(55, 95, 122, 0.9);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .time-indicator.active {
+            opacity: 1;
+        }
+
+        /* Media Queries para dispositivos móviles */
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 1rem;
+            }
+
+            .logo {
+                width: 60px;
+                height: 60px;
+                top: 10px;
+                left: 10px;
+            }
+
+            .logo img {
+                width: 40px;
+                height: 40px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .chart-wrapper {
+                height: 350px;
+                margin-bottom: 3rem;
+            }
+            
+            /* Estadística principal en móvil */
+            .stats-overlay {
+                top: 10px;
+                right: 10px;
+            }
+            
+            .main-stat {
+                padding: 1rem 1.5rem;
+            }
+            
+            .stat-value {
+                font-size: 2.8rem;
+            }
+            
+            .stat-label {
+                font-size: 0.9rem;
+            }
+            
+            /* Controles más pequeños */
+            .controls {
+                bottom: -50px;
+                gap: 0.5rem;
+            }
+            
+            .btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+                border-radius: 25px;
+            }
+            
+            /* Panel de información más compacto */
+            .info-panel {
+                margin-top: 3rem;
+                padding: 0.8rem;
+            }
+            
+            .info-panel h3 {
+                font-size: 1.1rem;
+            }
+            
+            .info-panel p {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Para dispositivos muy pequeños */
+        @media (max-width: 480px) {
+            .chart-wrapper {
+                height: 300px;
+            }
+            
+            .logo {
+                width: 50px;
+                height: 50px;
+            }
+
+            .logo img {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .stats-overlay {
+                top: 5px;
+                right: 5px;
+            }
+            
+            .main-stat {
+                padding: 0.8rem 1.2rem;
+            }
+            
+            .stat-value {
+                font-size: 2.4rem;
+            }
+            
+            .stat-label {
+                font-size: 0.8rem;
+            }
+            
+            .controls {
+                bottom: -45px;
+            }
+            
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Logo con imagen en círculo blanco -->
+        <div class="logo">
+            <img src="logo.png" alt="Logo">
+        </div>
+        
+        <header>
+            <h1>Curva del Olvido</h1>
+            <p class="subtitle">Visualización del proceso de olvido en las primeras 24 horas</p>
+        </header>
+
+        <main class="main-content">
+            <div class="chart-wrapper">
+                <div class="chart-container">
+                    <canvas id="forgettingCurve"></canvas>
+                    
+                    <!-- Dato de olvido en la esquina superior derecha -->
+                    <div class="stats-overlay">
+                        <div class="main-stat">
+                            <div class="stat-value" id="dayOneForget">0%</div>
+                            <div class="stat-label">Olvido al día siguiente</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Controles en la parte inferior del gráfico -->
+                    <div class="controls">
+                        <button class="btn" id="playBtn">Animación</button>
+                        <button class="btn" id="resetBtn">Reiniciar</button>
+                    </div>
+                    
+                    <div class="time-indicator" id="timeIndicator">0 horas</div>
+                </div>
+            </div>
+
+            
+        </main>
+    </div>
+
+    <script>
+        class ForgettingCurveAnimation {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.animationId = null;
+                this.progress = 0;
+                this.isPlaying = false;
+                this.duration = 3000; // 3 segundos para la animación completa
+                
+                // Colores
+                this.primaryColor = 'rgb(38, 186, 165)';
+                this.secondaryColor = 'rgb(55, 95, 122)';
+                
+                // Configuración de la curva
+                this.points = [];
+                this.maxHours = 24;
+                this.dayOneRetention = 0.33; // 33% de retención al día siguiente
+                
+                this.setupCanvas();
+                this.generateCurvePoints();
+                this.draw();
+            }
+            
+            setupCanvas() {
+                const rect = this.canvas.getBoundingClientRect();
+                this.canvas.width = rect.width * window.devicePixelRatio;
+                this.canvas.height = rect.height * window.devicePixelRatio;
+                this.ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+                
+                this.width = rect.width;
+                this.height = rect.height;
+                this.padding = 40;
+                this.chartWidth = this.width - 2 * this.padding;
+                this.chartHeight = this.height - 2 * this.padding;
+            }
+            
+            generateCurvePoints() {
+                // Generar puntos para la curva de olvido exponencial
+                const numPoints = 100;
+                for (let i = 0; i <= numPoints; i++) {
+                    const t = i / numPoints;
+                    const hour = t * this.maxHours;
+                    
+                    // Fórmula de la curva de olvido: R = e^(-t/s)
+                    // donde s es un factor de escala ajustado para mostrar ~67% de olvido a las 24h
+                    const s = 0.35; // Factor de escala ajustado
+                    const retention = Math.exp(-t / s);
+                    
+                    this.points.push({
+                        x: this.padding + t * this.chartWidth,
+                        y: this.padding + (1 - retention) * this.chartHeight,
+                        hour: hour,
+                        retention: retention
+                    });
+                }
+            }
+            
+            draw() {
+                this.ctx.clearRect(0, 0, this.width, this.height);
+                
+                // Dibujar cuadrícula
+                this.drawGrid();
+                
+                // Dibujar ejes
+                this.drawAxes();
+                
+                // Dibujar área bajo la curva
+                this.drawArea();
+                
+                // Dibujar curva
+                this.drawCurve();
+                
+                // Dibujar punto actual
+                if (this.progress > 0) {
+                    this.drawCurrentPoint();
+                }
+            }
+            
+            drawGrid() {
+                this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                this.ctx.lineWidth = 1;
+                
+                // Líneas horizontales
+                for (let i = 0; i <= 5; i++) {
+                    const y = this.padding + (i / 5) * this.chartHeight;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(this.padding, y);
+                    this.ctx.lineTo(this.width - this.padding, y);
+                    this.ctx.stroke();
+                }
+                
+                // Líneas verticales (cada 6 horas)
+                for (let i = 0; i <= 4; i++) {
+                    const x = this.padding + (i / 4) * this.chartWidth;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, this.padding);
+                    this.ctx.lineTo(x, this.height - this.padding);
+                    this.ctx.stroke();
+                }
+            }
+            
+            drawAxes() {
+                this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                this.ctx.lineWidth = 2;
+                
+                // Eje Y
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.padding, this.padding);
+                this.ctx.lineTo(this.padding, this.height - this.padding);
+                this.ctx.stroke();
+                
+                // Eje X
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.padding, this.height - this.padding);
+                this.ctx.lineTo(this.width - this.padding, this.height - this.padding);
+                this.ctx.stroke();
+                
+                // Etiquetas
+                this.ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                this.ctx.font = 'bold 14px sans-serif';
+                this.ctx.textAlign = 'center';
+                
+                // Etiquetas del eje X (horas)
+                for (let i = 0; i <= 4; i++) {
+                    const x = this.padding + (i / 4) * this.chartWidth;
+                    const hour = i * 6;
+                    this.ctx.fillText(`${hour}h`, x, this.height - this.padding + 25);
+                }
+                
+                // Etiquetas del eje Y (porcentaje)
+                this.ctx.textAlign = 'right';
+                for (let i = 0; i <= 5; i++) {
+                    const y = this.padding + (i / 5) * this.chartHeight;
+                    const percentage = 100 - (i * 20);
+                    this.ctx.fillText(`${percentage}%`, this.padding - 15, y + 5);
+                }
+                
+                // Títulos de los ejes
+                this.ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                this.ctx.font = 'bold 18px sans-serif';
+                
+                // Título del eje X
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText('Tiempo (horas)', this.width / 2, this.height - 5);
+                
+                // Título del eje Y - Ahora a la derecha del eje vertical
+                this.ctx.save();
+                this.ctx.textAlign = 'left';
+                this.ctx.fillText('Retención (%)', this.padding + 10, this.padding - 10);
+                this.ctx.restore();
+            }
+            
+            drawArea() {
+                if (this.points.length < 2 || this.progress === 0) return;
+                
+                const visiblePoints = Math.floor(this.points.length * this.progress);
+                
+                // Dibujar área bajo la curva
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.padding, this.height - this.padding);
+                
+                for (let i = 0; i < visiblePoints; i++) {
+                    const point = this.points[i];
+                    this.ctx.lineTo(point.x, point.y);
+                }
+                
+                if (visiblePoints > 0) {
+                    const lastPoint = this.points[Math.min(visiblePoints - 1, this.points.length - 1)];
+                    this.ctx.lineTo(lastPoint.x, this.height - this.padding);
+                }
+                
+                this.ctx.closePath();
+                
+                // Gradiente para el área
+                const gradient = this.ctx.createLinearGradient(0, this.padding, 0, this.height - this.padding);
+                gradient.addColorStop(0, 'rgba(38, 186, 165, 0.3)');
+                gradient.addColorStop(1, 'rgba(38, 186, 165, 0.05)');
+                this.ctx.fillStyle = gradient;
+                this.ctx.fill();
+            }
+            
+            drawCurve() {
+                if (this.points.length < 2) return;
+                
+                const visiblePoints = Math.floor(this.points.length * this.progress);
+                
+                // Dibujar la línea de la curva
+                this.ctx.beginPath();
+                for (let i = 0; i < visiblePoints; i++) {
+                    const point = this.points[i];
+                    if (i === 0) {
+                        this.ctx.moveTo(point.x, point.y);
+                    } else {
+                        this.ctx.lineTo(point.x, point.y);
+                    }
+                }
+                
+                this.ctx.strokeStyle = this.primaryColor;
+                this.ctx.lineWidth = 3;
+                this.ctx.stroke();
+            }
+            
+            drawCurrentPoint() {
+                const currentPointIndex = Math.floor((this.points.length - 1) * this.progress);
+                const currentPoint = this.points[currentPointIndex];
+                
+                // Dibujar punto
+                this.ctx.beginPath();
+                this.ctx.arc(currentPoint.x, currentPoint.y, 8, 0, Math.PI * 2);
+                this.ctx.fillStyle = this.primaryColor;
+                this.ctx.fill();
+                this.ctx.strokeStyle = '#fff';
+                this.ctx.lineWidth = 2;
+                this.ctx.stroke();
+                
+                // Actualizar indicador de tiempo
+                const timeIndicator = document.getElementById('timeIndicator');
+                timeIndicator.textContent = `${currentPoint.hour.toFixed(1)} horas`;
+                timeIndicator.style.left = `${currentPoint.x}px`;
+                timeIndicator.classList.add('active');
+            }
+            
+            animate() {
+                if (!this.isPlaying) return;
+                
+                const startTime = Date.now();
+                const animateFrame = () => {
+                    const elapsed = Date.now() - startTime;
+                    this.progress = Math.min(elapsed / this.duration, 1);
+                    
+                    // Animar el valor del olvido
+                    const forgettingValue = Math.round(67 * this.progress);
+                    document.getElementById('dayOneForget').textContent = `${forgettingValue}%`;
+                    
+                    this.draw();
+                    
+                    if (this.progress < 1) {
+                        this.animationId = requestAnimationFrame(animateFrame);
+                    } else {
+                        this.isPlaying = false;
+                        document.getElementById('playBtn').textContent = 'Reproducir Animación';
+                    }
+                };
+                
+                animateFrame();
+            }
+            
+            play() {
+                if (this.isPlaying) return;
+                
+                this.isPlaying = true;
+                this.animate();
+            }
+            
+            reset() {
+                this.isPlaying = false;
+                this.progress = 0;
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+                
+                document.getElementById('timeIndicator').classList.remove('active');
+                document.getElementById('playBtn').textContent = 'Reproducir Animación';
+                document.getElementById('dayOneForget').textContent = '0%'; // Resetear a 0%
+                
+                this.draw();
+            }
+        }
+        
+        // Inicializar la animación
+        document.addEventListener('DOMContentLoaded', () => {
+            const animation = new ForgettingCurveAnimation('forgettingCurve');
+            
+            // Configurar eventos de los botones
+            document.getElementById('playBtn').addEventListener('click', () => {
+                if (animation.isPlaying) {
+                    animation.isPlaying = false;
+                    if (animation.animationId) {
+                        cancelAnimationFrame(animation.animationId);
+                    }
+                    document.getElementById('playBtn').textContent = 'Reproducir Animación';
+                } else {
+                    animation.play();
+                    document.getElementById('playBtn').textContent = 'Pausar';
+                }
+            });
+            
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                animation.reset();
+            });
+            
+            // Manejar redimensionamiento de la ventana
+            window.addEventListener('resize', () => {
+                animation.setupCanvas();
+                animation.draw();
+            });
+        });
+    </script>
+</body>
+</html>
